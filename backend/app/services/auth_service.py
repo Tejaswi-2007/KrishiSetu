@@ -36,30 +36,37 @@ class AuthService:
                 detail="An account with this phone number already exists",
             )
 
+        role_str = data.role.lower()
+        if role_str in ("buyer", "trader"):
+            user_role = UserRole.BUYER
+        elif role_str == "farmer":
+            user_role = UserRole.FARMER
+        elif role_str in ("fpo_admin", "fpoadmin"):
+            user_role = UserRole.FPO_ADMIN
+        else:
+            user_role = UserRole(data.role)
+
         # Create user
         user = User(
             email=data.email,
             phone=data.phone,
             password_hash=hash_password(data.password),
             full_name=data.full_name,
-            role=UserRole(data.role),
+            role=user_role,
             language_pref=data.language_pref,
         )
         db.add(user)
         db.flush()
 
         # Create role-specific profile
-        if data.role == "farmer":
+        if role_str == "farmer":
             profile = FarmerProfile(user_id=user.id)
             db.add(profile)
-        elif data.role == "buyer":
+        elif role_str in ("buyer", "trader"):
             profile = BuyerProfile(user_id=user.id)
             db.add(profile)
-        elif data.role == "fpo_admin":
+        elif role_str in ("fpo_admin", "fpoadmin"):
             profile = FPOProfile(user_id=user.id, org_name=data.full_name + " FPO")
-            db.add(profile)
-        elif data.role == "trader":
-            profile = TraderProfile(user_id=user.id)
             db.add(profile)
 
         db.commit()

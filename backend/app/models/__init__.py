@@ -26,6 +26,7 @@ from app.models.document import Document, DocumentType
 from app.models.audit import AuditLog
 from app.models.support import SupportTicket, TicketStatus, TicketPriority
 from app.models.auction import Auction, Bid, AuctionStatus
+from app.models.buyer_request import BuyerRequest, BuyerRequestStatus
 
 __all__ = [
     "User", "UserRole",
@@ -43,7 +44,9 @@ __all__ = [
     "AuditLog",
     "SupportTicket", "TicketStatus", "TicketPriority",
     "Auction", "Bid", "AuctionStatus",
+    "BuyerRequest", "BuyerRequestStatus",
     "CommunityGroup", "CommunityMembership", "CommunityPost", "PublicResource",
 ]
 
 from app.models.community_content import CommunityGroup, CommunityMembership, CommunityPost, PublicResource
+

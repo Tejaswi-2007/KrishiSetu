@@ -84,26 +84,8 @@ class FPOProfile(Base):
 
 
 
-class TraderProfile(Base):
-    """Extended profile for trader users (formerly buyers)."""
-    __tablename__ = "trader_profiles"
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
-    business_name = Column(String(500), nullable=True)
-    business_type = Column(String(100), nullable=True)  # retailer, wholesaler, processor, etc.
-    gst_number = Column(String(20), nullable=True)
-    business_address = Column(Text, nullable=True)
-    city = Column(String(255), nullable=True)
-    district = Column(String(255), nullable=True)
-    state = Column(String(100), default="Maharashtra", nullable=False)
-    pincode = Column(String(10), nullable=True)
-    preferred_crops = Column(JSON, nullable=True)
-    avg_monthly_volume = Column(String(100), nullable=True)
-    business_verified = Column(Boolean, default=False)
-    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
-    updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc),
-                        onupdate=lambda: datetime.now(timezone.utc), nullable=False)
+# Alias TraderProfile to BuyerProfile to reuse existing PostgreSQL buyer_profiles table
+TraderProfile = BuyerProfile
 
 class FPOMembership(Base):
     """Membership linking farmers with FPO organizations."""

@@ -7,7 +7,7 @@ import { Input } from '../../components/ui/Input';
 import { Sprout } from 'lucide-react';
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,8 +19,13 @@ export function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      await login(email, password);
-      navigate('/profile');
+      const returnedUser = await login(email, password);
+      // Redirect to role‑based portal after successful login
+      const role = returnedUser?.role?.toLowerCase();
+      if (role === 'farmer') navigate('/farmer');
+      else if (role === 'trader' || role === 'buyer') navigate('/trader');
+      else if (role === 'fpo_admin' || role === 'fpoadmin' || role === 'fpo-admin') navigate('/fpo-admin');
+      else navigate('/profile');
     } catch (err: any) {
       setError(err.detail || err.message || 'Login failed');
     } finally {

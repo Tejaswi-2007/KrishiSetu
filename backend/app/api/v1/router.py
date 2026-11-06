@@ -9,6 +9,8 @@ from .deal_rooms import router as deal_rooms_router
 from .notifications import router as notifications_router
 from .admin import router as admin_router
 from .calculator import router as calculator_router
+from .buyer_requests import router as buyer_requests_router
+from .fpo import router as fpo_router
 
 api_v1_router = APIRouter()
 
@@ -20,9 +22,12 @@ api_v1_router.include_router(deal_rooms_router, prefix="/deal-rooms", tags=["Dea
 api_v1_router.include_router(notifications_router, prefix="/notifications", tags=["Notifications"])
 api_v1_router.include_router(admin_router, prefix="/admin", tags=["Admin"])
 api_v1_router.include_router(calculator_router, prefix="/calculator", tags=["Calculator"])
+api_v1_router.include_router(buyer_requests_router, prefix="/buyer-requests", tags=["Buyer Requests"])
+api_v1_router.include_router(fpo_router, prefix="/fpo", tags=["FPO"])
 # Auctions router
 from .auctions import router as auctions_router
 api_v1_router.include_router(auctions_router, prefix="/auctions", tags=["Auctions"])
 
 from .community_content import router as community_content_router
 api_v1_router.include_router(community_content_router, prefix="/content", tags=["Community, Schemes and News"])
+

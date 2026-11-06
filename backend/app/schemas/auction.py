@@ -45,6 +45,8 @@ class AuctionOut(BaseModel):
 
     id: int
     seller_id: int
+    seller_name: Optional[str] = None
+    listing_id: Optional[int] = None
     crop_name: str
     crop_variety: Optional[str] = None
     category: Optional[str] = None
@@ -78,8 +80,27 @@ class BidOut(BaseModel):
     id: int
     auction_id: int
     bidder_id: int
+    bidder_name: Optional[str] = None
     amount: Decimal
     created_at: datetime
+    is_highest: Optional[bool] = None
+
+
+class MyBidOut(BaseModel):
+    """Schema for a user's bids with auction context."""
+
+    id: int
+    auction_id: int
+    amount: Decimal
+    created_at: datetime
+    crop_name: str
+    quantity: Decimal
+    unit: str
+    starting_price: Decimal
+    auction_status: str
+    highest_bid: Optional[Decimal] = None
+    seller_name: Optional[str] = None
+    is_winning: bool = False
 
 
 class PaginatedAuctions(BaseModel):

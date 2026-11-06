@@ -63,6 +63,7 @@ export const listingsApi = {
     return api.get<PaginatedResponse<Listing>>(`/listings/my${qs}`);
   },
   catalogue: () => api.get<CropCatalogueItem[]>('/listings/catalogue'),
+  delete: (id: number) => api.delete<void>(`/listings/${id}`),
 };
 
 // Offers
@@ -117,6 +118,42 @@ export const notificationsApi = {
   list: (unread_only = false) => api.get<{ items: Notification[]; total: number; unread_count: number }>(`/notifications?unread_only=${unread_only}`),
   markRead: (id: number) => api.post(`/notifications/${id}/read`),
   markAllRead: () => api.post('/notifications/read-all'),
+};
+
+// Auctions
+export const auctionsApi = {
+  list: (params?: Record<string, string | number>) => {
+    const qs = params ? '?' + new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString() : '';
+    return api.get<PaginatedResponse<Auction>>(`/auctions${qs}`);
+  },
+  get: (id: number) => api.get<Auction>(`/auctions/${id}`),
+  create: (data: AuctionCreate) => api.post<Auction>('/auctions/', data),
+  placeBid: (auctionId: number, amount: number) => api.post<Bid>(`/auctions/${auctionId}/bid`, { amount }),
+  bids: (auctionId: number) => api.get<Bid[]>(`/auctions/${auctionId}/bids`),
+  myBids: () => api.get<any[]>(`/auctions/my/bids`),
+  acceptBid: (auctionId: number, bidId: number) => api.post<Auction>(`/auctions/${auctionId}/bids/${bidId}/accept`),
+  rejectBid: (auctionId: number, bidId: number) => api.post<{ detail: string; bid_id: number }>(`/auctions/${auctionId}/bids/${bidId}/reject`),
+};
+
+export const buyerRequestsApi = {
+  list: (params?: Record<string, string>) => {
+    const qs = params ? '?' + new URLSearchParams(params).toString() : '';
+    return api.get<PaginatedResponse<BuyerRequest>>(`/buyer-requests${qs}`);
+  },
+  my: () => api.get<PaginatedResponse<BuyerRequest>>('/buyer-requests/my'),
+  create: (data: BuyerRequestCreate) => api.post<BuyerRequest>('/buyer-requests', data),
+  update: (id: number, data: Partial<BuyerRequestCreate>) => api.patch<BuyerRequest>(`/buyer-requests/${id}`, data),
+  delete: (id: number) => api.delete<void>(`/buyer-requests/${id}`),
+  respond: (id: number, data: { offered_price?: number; quantity?: number; notes: string; create_deal_room?: boolean }) =>
+    api.post<{ detail: string; request_id: number; deal_room_id?: number }>(`/buyer-requests/${id}/respond`, data),
+};
+
+// FPO Membership
+export const fpoApi = {
+  listFpos: () => api.get<{ id: number; org_name: string; district?: string; state?: string; is_verified?: boolean }[]>('/fpo/fpos'),
+  myMemberships: () => api.get<{ id: number; fpo_id: number; fpo_name?: string; is_active?: boolean; joined_at: string }[]>('/fpo/memberships/my'),
+  join: (fpoId: number) => api.post(`/fpo/memberships/join/${fpoId}`),
+  leave: (membershipId: number) => api.delete(`/fpo/memberships/${membershipId}`),
 };
 
 // Admin
@@ -195,6 +232,39 @@ export interface CropCatalogueItem {
 export interface Notification {
   id: number; type: string; title: string; message?: string;
   link?: string; is_read: boolean; created_at: string;
+}
+
+export interface Auction {
+  id: number; seller_id: number; crop_name: string; crop_variety?: string;
+  category?: string; quantity: number; unit: string;
+  starting_price: number; expected_price?: number;
+  location?: string; status: string;
+  start_time: string; end_time: string;
+  highest_bid?: number; bid_count?: number;
+  created_at: string;
+}
+
+export interface AuctionCreate {
+  crop_name: string; crop_variety?: string; category?: string;
+  quantity: number; unit: string; starting_price: number;
+  expected_price?: number; location?: string;
+  start_time: string; end_time: string;
+}
+
+export interface Bid {
+  id: number; auction_id: number; bidder_id: number;
+  amount: number; created_at: string;
+}
+
+export interface BuyerRequest {
+  id: number; buyer_id: number; crop_name: string; quantity: number;
+  unit: string; max_price?: number; location?: string;
+  status: string; notes?: string; created_at: string;
+}
+
+export interface BuyerRequestCreate {
+  crop_name: string; quantity: number; unit: string;
+  max_price?: number; location?: string; notes?: string;
 }
 
 export interface AdminDashboard {

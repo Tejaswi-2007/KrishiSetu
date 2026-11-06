@@ -12,7 +12,7 @@ class UserRegister(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=255)
     phone: Optional[str] = Field(None, max_length=15)
     role: str = Field(default="farmer", pattern="^(farmer|buyer|trader|fpo_admin)$")
-    language_pref: str = Field(default="en", pattern="^(en|mr)$")
+    language_pref: str = Field(default="en", pattern="^(en|mr|hi)$")
 
     @field_validator("password")
     @classmethod
