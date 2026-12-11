@@ -1,7 +1,7 @@
 """Community groups/posts and source-linked government schemes/news."""
 from datetime import datetime, timezone, timedelta
 from typing import Literal
-from xml.etree import ElementTree
+from defusedxml.ElementTree import fromstring as safe_xml_fromstring
 from email.utils import parsedate_to_datetime
 
 import httpx
@@ -246,7 +246,7 @@ def _sync_pib_news(db: Session):
             content = response.content.strip().lstrip(b'\xef\xbb\xbf')
             if not (b"<rss" in content or b"<item" in content):
                 continue
-            root = ElementTree.fromstring(content)
+            root = safe_xml_fromstring(content)
         except Exception as exc:
             errors.append(str(exc))
             continue

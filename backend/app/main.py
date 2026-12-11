@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .core.config import get_settings
+from .core.rate_limit import setup_rate_limiting
 from .api.v1.router import api_v1_router
 
 logging.basicConfig(
@@ -110,6 +111,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Rate limiting
+setup_rate_limiting(app)
 
 # Global exception handler
 @app.exception_handler(Exception)

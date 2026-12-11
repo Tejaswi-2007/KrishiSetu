@@ -1,8 +1,13 @@
 """Application configuration using pydantic-settings."""
 import os
+import secrets
+import logging
 from pathlib import Path
 from pydantic_settings import BaseSettings
+from pydantic import model_validator
 from functools import lru_cache
+
+_config_logger = logging.getLogger("krishisetu.config")
 
 
 class Settings(BaseSettings):
@@ -14,14 +19,18 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     DEBUG: bool = False
 
-    # Database
-    DATABASE_URL: str = "postgresql://postgres:digimandi_dev_2024@localhost:5432/digimandi"
-    DATABASE_TEST_URL: str = "postgresql://postgres:digimandi_dev_2024@localhost:5432/digimandi_test"
+    # Database — no default; must be provided via .env or environment variable
+    DATABASE_URL: str = ""
+    DATABASE_TEST_URL: str = ""
 
-    # Security
-    SECRET_KEY: str = "CHANGE-ME-IN-PRODUCTION"
+    # Security — no default; must be provided via .env or environment variable
+    SECRET_KEY: str = ""
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+
+    # Rate limiting
+    RATE_LIMIT_AUTH: str = "5/minute"
+    RATE_LIMIT_DEFAULT: str = "60/minute"
 
     # CORS
     CORS_ORIGINS: str = "http://localhost:5173"
@@ -56,6 +65,32 @@ class Settings(BaseSettings):
 
     # Logging
     LOG_LEVEL: str = "INFO"
+
+    @model_validator(mode="after")
+    def _validate_critical_settings(self):
+        """Ensure critical settings are explicitly configured."""
+        if not self.DATABASE_URL:
+            raise ValueError(
+                "DATABASE_URL is required. Set it in your .env file or as an "
+                "environment variable (e.g. postgresql://user:pass@host:5432/dbname)."
+            )
+        if not self.SECRET_KEY:
+            if self.ENVIRONMENT == "production":
+                raise ValueError(
+                    "SECRET_KEY must be set in production. Generate one with: "
+                    "python -c \"import secrets; print(secrets.token_urlsafe(64))\""
+                )
+            self.SECRET_KEY = secrets.token_urlsafe(64)
+            _config_logger.warning(
+                "SECRET_KEY not configured — generated a random ephemeral key. "
+                "Sessions will not survive restarts. Set SECRET_KEY in your .env file."
+            )
+        if len(self.SECRET_KEY) < 32:
+            raise ValueError(
+                "SECRET_KEY is too short (minimum 32 characters). Generate one with: "
+                "python -c \"import secrets; print(secrets.token_urlsafe(64))\""
+            )
+        return self
 
     model_config = {
         "env_file": str(Path(__file__).resolve().parent.parent.parent.parent / ".env"),

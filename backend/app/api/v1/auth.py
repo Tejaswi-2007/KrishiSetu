@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.core.rate_limit import limiter
+from app.core.config import get_settings
 from app.models.user import User
 from app.schemas.user import (
     UserRegister, UserLogin, TokenResponse, UserResponse,
@@ -13,9 +15,13 @@ from app.services.auth_service import AuthService
 
 router = APIRouter()
 
+_settings = get_settings()
+_auth_rate = _settings.RATE_LIMIT_AUTH
+
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-def register(data: UserRegister, db: Session = Depends(get_db)):
+@limiter.limit(_auth_rate)
+def register(request: Request, data: UserRegister, db: Session = Depends(get_db)):
     """Register a new user account."""
     user = AuthService.register(db, data)
     _, token = AuthService.authenticate(db, UserLogin(email=data.email, password=data.password))
@@ -26,7 +32,8 @@ def register(data: UserRegister, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(data: UserLogin, db: Session = Depends(get_db)):
+@limiter.limit(_auth_rate)
+def login(request: Request, data: UserLogin, db: Session = Depends(get_db)):
     """Login with email and password."""
     user, token = AuthService.authenticate(db, data)
     return TokenResponse(
@@ -54,7 +61,9 @@ def update_profile(
 
 
 @router.post("/change-password")
+@limiter.limit(_auth_rate)
 def change_password(
+    request: Request,
     data: PasswordChange,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
